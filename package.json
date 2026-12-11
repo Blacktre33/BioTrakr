@@ -10,7 +10,9 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "clean": "turbo run clean && rm -rf node_modules",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "check": "pnpm --filter @biotrakr/api exec tsc --noEmit -p tsconfig.build.json && pnpm --filter @biotrakr/api exec eslint \"{src,test}/**/*.ts\" --max-warnings 0 && pnpm --filter @biotrakr/api test && pnpm --filter @biotrakr/api test:e2e && pnpm --filter @biotrakr/web typecheck && pnpm --filter @biotrakr/web test && node scripts/check-docs.mjs",
+    "check:db": "pnpm --filter @biotrakr/api db:drift && pnpm --filter @biotrakr/api db:test"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",

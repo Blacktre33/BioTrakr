@@ -2,8 +2,5 @@
 # Each must hold something no test, type, lint or code comment can.
 AGENTS.md
 CLAUDE.md
-README.md
-apps/api/prisma/README.md
-apps/ml-service/README.md
 apps/web/src/app/fonts/README.md
 docs/DEPLOY-ONPREM.md

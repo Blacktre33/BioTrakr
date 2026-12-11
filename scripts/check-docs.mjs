@@ -11,6 +11,8 @@
 //    the guide names exists in deploy/.env.example or deploy/docker-compose.yml,
 //    every setting there is explained in the guide, and every pinned image
 //    is in the guide's offline-install commands.
+// 4. The guide names every header the webhook sends, since a hospital's
+//    gateway checks them; and no doc points readers at a README that is gone.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -91,6 +93,22 @@ if (existsSync(join(ROOT, GUIDE))) {
     if (!image.includes('${') && !guide.includes(image)) {
       problems.push(`deploy/docker-compose.yml: image ${image} is missing from the offline install in ${GUIDE}`);
     }
+  }
+}
+
+// 4. Webhook headers, and prose pointers to a missing README.
+const CHANNELS = 'apps/api/src/notifications/channels.ts';
+if (existsSync(join(ROOT, GUIDE)) && existsSync(join(ROOT, CHANNELS))) {
+  const guide = read(GUIDE);
+  const sent = new Set(read(CHANNELS).match(/X-BioTrakr-[A-Za-z]+/g) ?? []);
+  const named = new Set(guide.match(/X-BioTrakr-[A-Za-z]+/g) ?? []);
+  for (const h of sent) if (!named.has(h)) problems.push(`${CHANNELS}: sends ${h}, which ${GUIDE} does not describe`);
+  for (const h of named) if (!sent.has(h)) problems.push(`${GUIDE}: names ${h}, which the webhook does not send`);
+}
+if (!existsSync(join(ROOT, 'README.md'))) {
+  for (const p of markdown) {
+    const prose = read(p).replace(/```[\s\S]*?```/g, '').replace(/\]\([^)]*\)/g, '');
+    if (/\bthe README\b/i.test(prose)) problems.push(`${p}: refers to "the README", which does not exist`);
   }
 }
 

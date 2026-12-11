@@ -2,7 +2,7 @@
 
 Medical-equipment records for Indian hospitals. What the app stores is
 audit evidence (NABH, NHSRC, BMMP), so a change that loses or blurs history
-is a bug even when tests pass. README.md lists the checks CI runs.
+is a bug even when tests pass. `pnpm check` runs the checks CI runs (`pnpm check:db` needs TimescaleDB).
 
 Tests and lints already enforce: route roles (`src/auth/route-access.spec.ts`),
 documented settings (`src/config/settings.ts`), schema/migration drift and

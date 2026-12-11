@@ -71,6 +71,20 @@ BEGIN
   IF got IS DISTINCT FROM 'asset_telemetry,error_events,iot_sensor_readings,location_history,maintenance_events,predictive_scores_history,usage_logs' THEN
     RAISE EXCEPTION 'Unexpected hypertables: %', got;
   END IF;
+
+  -- A hypertable's primary key holds its time column (TimescaleDB refuses
+  -- unique keys without it, so Prisma's @@id must list it too).
+  SELECT string_agg(d.hypertable_name || '.' || d.column_name, ', ') INTO got
+  FROM timescaledb_information.dimensions d
+  WHERE d.hypertable_schema = 'public' AND d.dimension_type = 'Time'
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_constraint c
+      JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
+      WHERE c.conrelid = format('public.%I', d.hypertable_name)::regclass
+        AND c.contype = 'p' AND a.attname = d.column_name);
+  IF got IS NOT NULL THEN
+    RAISE EXCEPTION 'Hypertable primary key without its time column: %', got;
+  END IF;
 END $$;
 
 \echo 'Database invariants passed'
