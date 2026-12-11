@@ -13,6 +13,12 @@ interface TelemetryIngestEventWithPayload extends TelemetryIngestEventType {
   payload: TelemetryIngestPayload;
 }
 
+/**
+ * Legacy queue path: telemetry_ingest_events -> location_history. Nothing
+ * schedules it; TelemetryIngestionSimulator seeds it for local testing.
+ * Live device feeds use POST /api/v1/ingest/* (IngestionController) and land
+ * in the TimescaleDB hypertables; build on that, not on this.
+ */
 @Injectable()
 export class TelemetryIngestionService {
   private readonly logger = new Logger(TelemetryIngestionService.name);

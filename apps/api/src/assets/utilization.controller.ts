@@ -30,11 +30,36 @@ export class UtilizationController {
   @Get('summary')
   @ApiOperation({ summary: 'Get overall utilization summary metrics' })
   @ApiOkResponse({ type: UtilizationSummaryDto })
-  @ApiQuery({ name: 'startDate', required: false, type: String, description: 'Start date (ISO 8601)' })
-  @ApiQuery({ name: 'endDate', required: false, type: String, description: 'End date (ISO 8601)' })
-  @ApiQuery({ name: 'category', required: false, type: String, description: 'Filter by asset category' })
-  @ApiQuery({ name: 'departmentId', required: false, type: String, description: 'Filter by department ID' })
-  @ApiQuery({ name: 'facilityId', required: false, type: String, description: 'Filter by facility ID' })
+  @ApiQuery({
+    name: 'startDate',
+    required: false,
+    type: String,
+    description: 'Start date (ISO 8601)',
+  })
+  @ApiQuery({
+    name: 'endDate',
+    required: false,
+    type: String,
+    description: 'End date (ISO 8601)',
+  })
+  @ApiQuery({
+    name: 'category',
+    required: false,
+    type: String,
+    description: 'Filter by asset category',
+  })
+  @ApiQuery({
+    name: 'departmentId',
+    required: false,
+    type: String,
+    description: 'Filter by department ID',
+  })
+  @ApiQuery({
+    name: 'facilityId',
+    required: false,
+    type: String,
+    description: 'Filter by facility ID',
+  })
   async getSummary(
     @CurrentUser() user: AuthUser,
     @Query('startDate') startDate?: string,
@@ -127,7 +152,12 @@ export class UtilizationController {
   @ApiOkResponse({ type: UtilizationTrendDto, isArray: true })
   @ApiQuery({ name: 'startDate', required: false, type: String })
   @ApiQuery({ name: 'endDate', required: false, type: String })
-  @ApiQuery({ name: 'granularity', required: false, enum: ['day', 'week', 'month'], description: 'Time granularity' })
+  @ApiQuery({
+    name: 'granularity',
+    required: false,
+    enum: ['day', 'week', 'month'],
+    description: 'Time granularity',
+  })
   @ApiQuery({ name: 'category', required: false, type: String })
   @ApiQuery({ name: 'departmentId', required: false, type: String })
   @ApiQuery({ name: 'facilityId', required: false, type: String })
@@ -156,8 +186,18 @@ export class UtilizationController {
   @Get('idle-assets')
   @ApiOperation({ summary: 'Get assets with low or no utilization' })
   @ApiOkResponse({ type: IdleAssetDto, isArray: true })
-  @ApiQuery({ name: 'maxUtilization', required: false, type: Number, description: 'Maximum utilization % (default: 30)' })
-  @ApiQuery({ name: 'minDaysIdle', required: false, type: Number, description: 'Minimum days since last use (default: 7)' })
+  @ApiQuery({
+    name: 'maxUtilization',
+    required: false,
+    type: Number,
+    description: 'Maximum utilization % (default: 30)',
+  })
+  @ApiQuery({
+    name: 'minDaysIdle',
+    required: false,
+    type: Number,
+    description: 'Minimum days since last use (default: 7)',
+  })
   @ApiQuery({ name: 'startDate', required: false, type: String })
   @ApiQuery({ name: 'endDate', required: false, type: String })
   @ApiQuery({ name: 'category', required: false, type: String })
@@ -185,7 +225,9 @@ export class UtilizationController {
   }
 
   @Get(':assetId')
-  @ApiOperation({ summary: 'Get detailed utilization metrics for a specific asset' })
+  @ApiOperation({
+    summary: 'Get detailed utilization metrics for a specific asset',
+  })
   @ApiOkResponse({ type: AssetUtilizationDetailsDto })
   @ApiQuery({ name: 'startDate', required: false, type: String })
   @ApiQuery({ name: 'endDate', required: false, type: String })
@@ -202,4 +244,3 @@ export class UtilizationController {
     });
   }
 }
-

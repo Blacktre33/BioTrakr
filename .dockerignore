@@ -9,7 +9,6 @@
 !**/.env.example
 .git
 .turbo
-apps/web/src_old_backup
 apps/web/tests
 deploy/.env
 deploy/certs

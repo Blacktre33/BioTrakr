@@ -3,8 +3,9 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { Providers } from '@/components/providers';
 
-// Fonts are bundled (see fonts/README.md): builds and pages never depend on
-// reaching Google Fonts, which hospital networks often block.
+// Fonts are bundled (licences in fonts/README.md): builds and pages never depend on
+// reaching Google Fonts, which hospital networks often block
+// (src/__tests__/offline.test.ts).
 const outfit = localFont({
   src: './fonts/OutfitVariable-latin.woff2',
   variable: '--font-outfit',

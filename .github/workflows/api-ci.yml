@@ -49,35 +49,17 @@ jobs:
       - name: Apply migrations to an empty database
         run: pnpm --filter @biotrakr/api run db:migrate
       - name: Fail if migrations and schema.prisma disagree
-        working-directory: apps/api
-        # Prisma's shadow database never reports extensions, so a diff from
-        # migrations always "adds" them; those lines are ignored here and the
-        # extensions are checked directly in the next step. Any other
-        # difference fails, and the SQL is shown as annotations on the run.
-        run: |
-          npx prisma migrate diff --from-migrations prisma/migrations \
-            --to-schema-datamodel prisma/schema.prisma \
-            --shadow-database-url "$SHADOW_DATABASE_URL" --script > drift.sql
-          grep -vE '^\s*$|^-- |^CREATE EXTENSION IF NOT EXISTS ' drift.sql > drift-real.sql || true
-          if [ -s drift-real.sql ]; then
-            head -60 drift-real.sql | while IFS= read -r line; do echo "::error title=Schema drift::$line"; done
-            exit 1
-          fi
-          echo "Migrations match schema.prisma"
+        run: pnpm --filter @biotrakr/api run db:drift
       - name: Confirm the extensions are installed
         run: |
           n=$(PGPASSWORD=postgres psql -h localhost -U postgres -d biotrakr_ci -Atc \
             "select count(*) from pg_extension where extname in ('uuid-ossp','pg_trgm','timescaledb')")
           echo "extensions: $n"
           test "$n" -eq 3
-      - name: Confirm TimescaleDB hypertables exist
-        run: |
-          n=$(PGPASSWORD=postgres psql -h localhost -U postgres -d biotrakr_ci -Atc \
-            "select count(*) from timescaledb_information.hypertables where hypertable_schema='public'")
-          echo "hypertables: $n"
-          test "$n" -eq 7
       - name: Check the edit history's hash chain and its guards
         run: PGPASSWORD=postgres psql -h localhost -U postgres -d biotrakr_ci -v ON_ERROR_STOP=1 -f apps/api/prisma/tests/audit-chain.sql
+      - name: Check records stay immutable, history stays, and the hypertables
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -d biotrakr_ci -v ON_ERROR_STOP=1 -f apps/api/prisma/tests/invariants.sql
 
   test:
     name: Typecheck and unit tests
@@ -94,6 +76,7 @@ jobs:
       - run: pnpm install --no-frozen-lockfile --filter @biotrakr/api...
       - run: pnpm --filter @biotrakr/api exec prisma generate
       - run: pnpm --filter @biotrakr/api exec tsc --noEmit -p tsconfig.build.json
+      - run: pnpm --filter @biotrakr/api exec eslint "{src,test}/**/*.ts" --max-warnings 0
       - run: pnpm --filter @biotrakr/api test
       # Boots the real app (guards, routes, validation) on a mocked database.
       - run: pnpm --filter @biotrakr/api run test:e2e

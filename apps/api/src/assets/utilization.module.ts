@@ -10,4 +10,3 @@ import { UtilizationService } from './utilization.service';
   exports: [UtilizationService],
 })
 export class UtilizationModule {}
-

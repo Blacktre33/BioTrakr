@@ -47,6 +47,9 @@ export function AssetQrScanner({ className, onDetected, onError, paused }: Asset
       setCameraError(null);
 
       try {
+        // Browsers only open the camera in a secure context: the site must be
+        // served over trusted HTTPS (or localhost in development), otherwise
+        // this fails and ward staff can only type the asset tag.
         // Prefer the rear camera on phones and tablets.
         const controls = await reader.decodeFromConstraints(
           { video: { facingMode: { ideal: "environment" } } },

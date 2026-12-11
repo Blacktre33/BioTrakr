@@ -1,7 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UtilizationSummaryDto {
-  @ApiProperty({ description: 'Average utilization percentage across all assets' })
+  @ApiProperty({
+    description: 'Average utilization percentage across all assets',
+  })
   averageUtilization: number;
 
   @ApiProperty({ description: 'Total usage hours across all assets' })
@@ -175,4 +177,3 @@ export class AssetUtilizationDetailsDto {
   @ApiProperty({ description: 'Utilization trends over time' })
   trends: UtilizationTrendDto[];
 }
-

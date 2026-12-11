@@ -535,6 +535,7 @@ model Asset {
   purchaseOrderNumber             String?
   invoiceNumber                   String?
   purchaseDate                    DateTime
+  /// When it was made operational (commissioned), not when it was bought.
   installationDate                DateTime?
   purchaseCost                    Decimal             @db.Decimal(12, 2)
   currencyCode                    String              @default("INR")
@@ -707,6 +708,8 @@ model Asset {
   createdById                     String
   updatedAt                       DateTime            @updatedAt
   updatedById                     String
+  /// Devices are only soft-deleted: their history is audit evidence, and every
+  /// history table refers to them ON DELETE RESTRICT (tests/invariants.sql).
   deletedAt                       DateTime?
   deletedById                     String?
   version                         Int                 @default(1)

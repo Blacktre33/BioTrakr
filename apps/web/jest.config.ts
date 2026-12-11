@@ -10,8 +10,7 @@ const customConfig: Config = {
     "^@/(.*)$": "<rootDir>/src/$1",
   },
   collectCoverage: false,
-  // src_old_backup is the pre-rewrite UI, kept for reference only.
-  testPathIgnorePatterns: ["<rootDir>/tests/", "<rootDir>/src_old_backup/"],
+  testPathIgnorePatterns: ["<rootDir>/tests/"],
 };
 
 export default createJestConfig(customConfig);

@@ -18,11 +18,7 @@ import { ExcelImportController } from './ingestion/excel-import.controller';
     }),
   ],
   controllers: [IngestionController, ExcelImportController],
-  providers: [
-    TelemetryIngestionService,
-    IngestionService,
-    ExcelImportService,
-  ],
+  providers: [TelemetryIngestionService, IngestionService, ExcelImportService],
   exports: [TelemetryIngestionService, IngestionService, ExcelImportService],
 })
 export class IngestionModule {}

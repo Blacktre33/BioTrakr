@@ -5,7 +5,14 @@ This module provides utilities for loading and preprocessing external datasets
 for transfer learning and model pre-training. Integrates with BioTrakr's
 telemetry labeling standards and ML training pipeline.
 
-See docs/ml-datasets-guide.md for dataset sources and download links.
+External data is for pre-training only: BioTrakr has no real failure labels
+yet, and these datasets miss real medical-device failure modes, so validate
+on the hospital's own data before any model is used. Prefer NASA C-MAPSS
+(public domain, RUL labels) and Azure PM (synthetic, multi-component
+failures); CWRU bearings for vibration. Check the CWRU and PHM Society
+licences before commercial use. Do not use MIMIC: it is patient data with
+almost no equipment-maintenance labels, needs a PhysioNet DUA and must be
+handled as PHI. Each loader's error message gives its download link.
 """
 
 from __future__ import annotations
@@ -120,7 +127,7 @@ class DatasetLoader:
 
         Note:
             Dataset must be downloaded and extracted first.
-            See docs/ml-datasets-guide.md for download link.
+            The error message gives the download link.
         """
         data_path = (data_dir or self.data_dir) / "nasa_cmapss" / subset
 
@@ -171,7 +178,7 @@ class DatasetLoader:
 
         Note:
             Dataset must be downloaded from Kaggle first.
-            See docs/ml-datasets-guide.md for download link.
+            The error message gives the download link.
         """
         data_path = data_dir or self.data_dir / "azure_pm"
 
@@ -218,7 +225,7 @@ class DatasetLoader:
 
         Note:
             Dataset must be downloaded from Kaggle first.
-            See docs/ml-datasets-guide.md for download link.
+            The error message gives the download link.
         """
         data_path = data_dir or self.data_dir / "cwru_bearing"
 
@@ -259,7 +266,7 @@ class DatasetLoader:
 
         Note:
             Dataset must be downloaded from UCI first.
-            See docs/ml-datasets-guide.md for download link.
+            The error message gives the download link.
         """
         data_path = data_dir or self.data_dir / "naval_propulsion"
 

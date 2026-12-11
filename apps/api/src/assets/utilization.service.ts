@@ -28,7 +28,9 @@ export interface UtilizationFilters {
 export class UtilizationService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getSummary(filters: UtilizationFilters): Promise<UtilizationSummaryDto> {
+  async getSummary(
+    filters: UtilizationFilters,
+  ): Promise<UtilizationSummaryDto> {
     const { startDate, endDate } = this.getDateRange(filters);
 
     // Get all usage logs in the date range
@@ -60,7 +62,9 @@ export class UtilizationService {
       }
       // If durationMinutes is null, calculate from start/end times
       if (log.sessionEndTime) {
-        const duration = (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) / (1000 * 60);
+        const duration =
+          (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) /
+          (1000 * 60);
         return sum + duration;
       }
       return sum;
@@ -86,9 +90,10 @@ export class UtilizationService {
     });
 
     // Calculate average utilization
-    const averageUtilization = totalAssetsCount > 0
-      ? (totalUsageHours / (availableHours * totalAssetsCount)) * 100
-      : 0;
+    const averageUtilization =
+      totalAssetsCount > 0
+        ? (totalUsageHours / (availableHours * totalAssetsCount)) * 100
+        : 0;
 
     // Calculate peak usage times
     const hourUsage: Record<number, number> = {};
@@ -97,28 +102,40 @@ export class UtilizationService {
     usageLogs.forEach((log) => {
       const hour = log.sessionStartTime.getHours();
       const day = log.sessionStartTime.getDay();
-      const duration = log.durationMinutes ? Number(log.durationMinutes) / 60 : 0.5;
+      const duration = log.durationMinutes
+        ? Number(log.durationMinutes) / 60
+        : 0.5;
 
       hourUsage[hour] = (hourUsage[hour] || 0) + duration;
       dayUsage[day] = (dayUsage[day] || 0) + duration;
     });
 
-    const peakUtilizationHourEntry = Object.entries(hourUsage)
-      .sort(([, a], [, b]) => b - a)[0];
-    const peakUtilizationDayEntry = Object.entries(dayUsage)
-      .sort(([, a], [, b]) => b - a)[0];
+    const peakUtilizationHourEntry = Object.entries(hourUsage).sort(
+      ([, a], [, b]) => b - a,
+    )[0];
+    const peakUtilizationDayEntry = Object.entries(dayUsage).sort(
+      ([, a], [, b]) => b - a,
+    )[0];
 
-    const peakUtilizationHour = peakUtilizationHourEntry ? parseInt(peakUtilizationHourEntry[0], 10) : 0;
-    const peakUtilizationDay = peakUtilizationDayEntry ? parseInt(peakUtilizationDayEntry[0], 10) : 0;
-
-    // Calculate average session duration
-    const validSessions = usageLogs.filter((log) => log.durationMinutes || log.sessionEndTime);
-    const averageSessionDuration = validSessions.length > 0
-      ? totalUsageMinutes / validSessions.length
+    const peakUtilizationHour = peakUtilizationHourEntry
+      ? parseInt(peakUtilizationHourEntry[0], 10)
+      : 0;
+    const peakUtilizationDay = peakUtilizationDayEntry
+      ? parseInt(peakUtilizationDayEntry[0], 10)
       : 0;
 
+    // Calculate average session duration
+    const validSessions = usageLogs.filter(
+      (log) => log.durationMinutes || log.sessionEndTime,
+    );
+    const averageSessionDuration =
+      validSessions.length > 0 ? totalUsageMinutes / validSessions.length : 0;
+
     return {
-      averageUtilization: Math.min(100, Math.round(averageUtilization * 100) / 100),
+      averageUtilization: Math.min(
+        100,
+        Math.round(averageUtilization * 100) / 100,
+      ),
       totalUsageHours: Math.round(totalUsageHours * 100) / 100,
       activeAssetsCount,
       totalAssetsCount,
@@ -129,7 +146,9 @@ export class UtilizationService {
     };
   }
 
-  async getByAsset(filters: UtilizationFilters): Promise<AssetUtilizationDto[]> {
+  async getByAsset(
+    filters: UtilizationFilters,
+  ): Promise<AssetUtilizationDto[]> {
     const { startDate, endDate } = this.getDateRange(filters);
 
     // Get all assets with usage logs
@@ -143,7 +162,9 @@ export class UtilizationService {
               gte: startDate,
               lte: endDate,
             },
-            ...(filters?.departmentId && { departmentId: filters.departmentId }),
+            ...(filters?.departmentId && {
+              departmentId: filters.departmentId,
+            }),
           },
         },
       },
@@ -154,7 +175,9 @@ export class UtilizationService {
               gte: startDate,
               lte: endDate,
             },
-            ...(filters?.departmentId && { departmentId: filters.departmentId }),
+            ...(filters?.departmentId && {
+              departmentId: filters.departmentId,
+            }),
           },
           orderBy: {
             sessionStartTime: 'desc',
@@ -179,7 +202,11 @@ export class UtilizationService {
           return sum + Number(log.durationMinutes);
         }
         if (log.sessionEndTime) {
-          return sum + (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) / (1000 * 60);
+          return (
+            sum +
+            (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) /
+              (1000 * 60)
+          );
         }
         return sum;
       }, 0);
@@ -187,10 +214,11 @@ export class UtilizationService {
       const usageHours = totalMinutes / 60;
       const utilizationPercentage = (usageHours / availableHours) * 100;
 
-      const validSessions = logs.filter((log) => log.durationMinutes || log.sessionEndTime);
-      const averageSessionDuration = validSessions.length > 0
-        ? totalMinutes / validSessions.length
-        : 0;
+      const validSessions = logs.filter(
+        (log) => log.durationMinutes || log.sessionEndTime,
+      );
+      const averageSessionDuration =
+        validSessions.length > 0 ? totalMinutes / validSessions.length : 0;
 
       const lastLog = logs[0];
       const lastUsedAt = lastLog?.sessionStartTime || null;
@@ -203,18 +231,25 @@ export class UtilizationService {
         assetTag: asset.assetTagNumber,
         equipmentName: asset.equipmentName,
         category: asset.deviceCategory,
-        utilizationPercentage: Math.min(100, Math.round(utilizationPercentage * 100) / 100),
+        utilizationPercentage: Math.min(
+          100,
+          Math.round(utilizationPercentage * 100) / 100,
+        ),
         usageHours: Math.round(usageHours * 100) / 100,
         sessionCount: logs.length,
         averageSessionDuration: Math.round(averageSessionDuration * 100) / 100,
         lastUsedAt,
-        idleTimeHours: idleTimeHours ? Math.round(idleTimeHours * 100) / 100 : null,
+        idleTimeHours: idleTimeHours
+          ? Math.round(idleTimeHours * 100) / 100
+          : null,
         departmentName: asset.custodianDepartment?.departmentName || null,
       };
     });
   }
 
-  async getByCategory(filters: UtilizationFilters): Promise<CategoryUtilizationDto[]> {
+  async getByCategory(
+    filters: UtilizationFilters,
+  ): Promise<CategoryUtilizationDto[]> {
     const { startDate, endDate } = this.getDateRange(filters);
 
     // Get all categories with assets
@@ -232,7 +267,9 @@ export class UtilizationService {
               gte: startDate,
               lte: endDate,
             },
-            ...(filters?.departmentId && { departmentId: filters.departmentId }),
+            ...(filters?.departmentId && {
+              departmentId: filters.departmentId,
+            }),
           },
         },
       },
@@ -254,34 +291,46 @@ export class UtilizationService {
     const daysInPeriod = timeDiffMs / (1000 * 60 * 60 * 24);
     const availableHours = daysInPeriod * 24;
 
-    return Array.from(categoryMap.entries()).map(([category, data]) => {
-      const totalMinutes = data.logs.reduce((sum, log) => {
-        if (log.durationMinutes) {
-          return sum + Number(log.durationMinutes);
-        }
-        if (log.sessionEndTime) {
-          return sum + (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) / (1000 * 60);
-        }
-        return sum;
-      }, 0);
+    return Array.from(categoryMap.entries())
+      .map(([category, data]) => {
+        const totalMinutes = data.logs.reduce((sum, log) => {
+          if (log.durationMinutes) {
+            return sum + Number(log.durationMinutes);
+          }
+          if (log.sessionEndTime) {
+            return (
+              sum +
+              (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) /
+                (1000 * 60)
+            );
+          }
+          return sum;
+        }, 0);
 
-      const totalUsageHours = totalMinutes / 60;
-      const assetCount = data.assets.size;
-      const averageUtilization = assetCount > 0
-        ? (totalUsageHours / (availableHours * assetCount)) * 100
-        : 0;
+        const totalUsageHours = totalMinutes / 60;
+        const assetCount = data.assets.size;
+        const averageUtilization =
+          assetCount > 0
+            ? (totalUsageHours / (availableHours * assetCount)) * 100
+            : 0;
 
-      return {
-        category,
-        averageUtilization: Math.min(100, Math.round(averageUtilization * 100) / 100),
-        totalUsageHours: Math.round(totalUsageHours * 100) / 100,
-        assetCount,
-        sessionCount: data.logs.length,
-      };
-    }).sort((a, b) => b.averageUtilization - a.averageUtilization);
+        return {
+          category,
+          averageUtilization: Math.min(
+            100,
+            Math.round(averageUtilization * 100) / 100,
+          ),
+          totalUsageHours: Math.round(totalUsageHours * 100) / 100,
+          assetCount,
+          sessionCount: data.logs.length,
+        };
+      })
+      .sort((a, b) => b.averageUtilization - a.averageUtilization);
   }
 
-  async getByDepartment(filters: UtilizationFilters): Promise<DepartmentUtilizationDto[]> {
+  async getByDepartment(
+    filters: UtilizationFilters,
+  ): Promise<DepartmentUtilizationDto[]> {
     const { startDate, endDate } = this.getDateRange(filters);
 
     // Get departments with usage logs
@@ -316,34 +365,44 @@ export class UtilizationService {
     const daysInPeriod = timeDiffMs / (1000 * 60 * 60 * 24);
     const availableHours = daysInPeriod * 24;
 
-    return departments.map((dept) => {
-      const logs = dept.usageLogs;
-      const totalMinutes = logs.reduce((sum, log) => {
-        if (log.durationMinutes) {
-          return sum + Number(log.durationMinutes);
-        }
-        if (log.sessionEndTime) {
-          return sum + (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) / (1000 * 60);
-        }
-        return sum;
-      }, 0);
+    return departments
+      .map((dept) => {
+        const logs = dept.usageLogs;
+        const totalMinutes = logs.reduce((sum, log) => {
+          if (log.durationMinutes) {
+            return sum + Number(log.durationMinutes);
+          }
+          if (log.sessionEndTime) {
+            return (
+              sum +
+              (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) /
+                (1000 * 60)
+            );
+          }
+          return sum;
+        }, 0);
 
-      const totalUsageHours = totalMinutes / 60;
-      const uniqueAssets = new Set(logs.map((log) => log.assetId));
-      const assetCount = uniqueAssets.size;
-      const averageUtilization = assetCount > 0
-        ? (totalUsageHours / (availableHours * assetCount)) * 100
-        : 0;
+        const totalUsageHours = totalMinutes / 60;
+        const uniqueAssets = new Set(logs.map((log) => log.assetId));
+        const assetCount = uniqueAssets.size;
+        const averageUtilization =
+          assetCount > 0
+            ? (totalUsageHours / (availableHours * assetCount)) * 100
+            : 0;
 
-      return {
-        departmentId: dept.id,
-        departmentName: dept.departmentName,
-        averageUtilization: Math.min(100, Math.round(averageUtilization * 100) / 100),
-        totalUsageHours: Math.round(totalUsageHours * 100) / 100,
-        assetCount,
-        sessionCount: logs.length,
-      };
-    }).sort((a, b) => b.averageUtilization - a.averageUtilization);
+        return {
+          departmentId: dept.id,
+          departmentName: dept.departmentName,
+          averageUtilization: Math.min(
+            100,
+            Math.round(averageUtilization * 100) / 100,
+          ),
+          totalUsageHours: Math.round(totalUsageHours * 100) / 100,
+          assetCount,
+          sessionCount: logs.length,
+        };
+      })
+      .sort((a, b) => b.averageUtilization - a.averageUtilization);
   }
 
   async getTrends(
@@ -377,7 +436,10 @@ export class UtilizationService {
     });
 
     // Group by time period
-    const periodMap = new Map<string, { logs: typeof logs; assets: Set<string> }>();
+    const periodMap = new Map<
+      string,
+      { logs: typeof logs; assets: Set<string> }
+    >();
 
     logs.forEach((log) => {
       const periodKey = this.getPeriodKey(log.sessionStartTime, granularity);
@@ -397,16 +459,22 @@ export class UtilizationService {
             return sum + Number(log.durationMinutes);
           }
           if (log.sessionEndTime) {
-            return sum + (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) / (1000 * 60);
+            return (
+              sum +
+              (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) /
+                (1000 * 60)
+            );
           }
           return sum;
         }, 0);
 
         const usageHours = totalMinutes / 60;
-        const periodHours = granularity === 'day' ? 24 : granularity === 'week' ? 168 : 730;
-        const utilization = data.assets.size > 0
-          ? (usageHours / (periodHours * data.assets.size)) * 100
-          : 0;
+        const periodHours =
+          granularity === 'day' ? 24 : granularity === 'week' ? 168 : 730;
+        const utilization =
+          data.assets.size > 0
+            ? (usageHours / (periodHours * data.assets.size)) * 100
+            : 0;
 
         return {
           date,
@@ -477,7 +545,11 @@ export class UtilizationService {
           return sum + Number(log.durationMinutes);
         }
         if (log.sessionEndTime) {
-          return sum + (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) / (1000 * 60);
+          return (
+            sum +
+            (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) /
+              (1000 * 60)
+          );
         }
         return sum;
       }, 0);
@@ -492,7 +564,8 @@ export class UtilizationService {
         : Infinity;
 
       if (
-        (utilizationPercentage < maxUtilization || daysSinceLastUse >= minDaysIdle) &&
+        (utilizationPercentage < maxUtilization ||
+          daysSinceLastUse >= minDaysIdle) &&
         (lastUsedAt === null || daysSinceLastUse >= minDaysIdle)
       ) {
         idleAssets.push({
@@ -508,12 +581,21 @@ export class UtilizationService {
       }
     }
 
-    return idleAssets.sort((a, b) => (b.daysSinceLastUse || 0) - (a.daysSinceLastUse || 0));
+    return idleAssets.sort(
+      (a, b) => (b.daysSinceLastUse || 0) - (a.daysSinceLastUse || 0),
+    );
   }
 
-  async getAssetDetails(assetId: string, filters: UtilizationFilters): Promise<AssetUtilizationDetailsDto> {
+  async getAssetDetails(
+    assetId: string,
+    filters: UtilizationFilters,
+  ): Promise<AssetUtilizationDetailsDto> {
     const asset = await this.prisma.asset.findFirst({
-      where: { id: assetId, organizationId: filters.organizationId, deletedAt: null },
+      where: {
+        id: assetId,
+        organizationId: filters.organizationId,
+        deletedAt: null,
+      },
       include: {
         usageLogs: {
           orderBy: {
@@ -530,7 +612,8 @@ export class UtilizationService {
     const { startDate, endDate } = this.getDateRange(filters);
 
     const logs = asset.usageLogs.filter(
-      (log) => log.sessionStartTime >= startDate && log.sessionStartTime <= endDate,
+      (log) =>
+        log.sessionStartTime >= startDate && log.sessionStartTime <= endDate,
     );
 
     const totalMinutes = logs.reduce((sum, log) => {
@@ -538,7 +621,11 @@ export class UtilizationService {
         return sum + Number(log.durationMinutes);
       }
       if (log.sessionEndTime) {
-        return sum + (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) / (1000 * 60);
+        return (
+          sum +
+          (log.sessionEndTime.getTime() - log.sessionStartTime.getTime()) /
+            (1000 * 60)
+        );
       }
       return sum;
     }, 0);
@@ -549,10 +636,11 @@ export class UtilizationService {
     const availableHours = daysInPeriod * 24;
     const utilizationPercentage = (usageHours / availableHours) * 100;
 
-    const validSessions = logs.filter((log) => log.durationMinutes || log.sessionEndTime);
-    const averageSessionDuration = validSessions.length > 0
-      ? totalMinutes / validSessions.length
-      : 0;
+    const validSessions = logs.filter(
+      (log) => log.durationMinutes || log.sessionEndTime,
+    );
+    const averageSessionDuration =
+      validSessions.length > 0 ? totalMinutes / validSessions.length : 0;
 
     // Calculate peak usage times
     const hourUsage: Record<number, number> = {};
@@ -561,19 +649,27 @@ export class UtilizationService {
     logs.forEach((log) => {
       const hour = log.sessionStartTime.getHours();
       const day = log.sessionStartTime.getDay();
-      const duration = log.durationMinutes ? Number(log.durationMinutes) / 60 : 0.5;
+      const duration = log.durationMinutes
+        ? Number(log.durationMinutes) / 60
+        : 0.5;
 
       hourUsage[hour] = (hourUsage[hour] || 0) + duration;
       dayUsage[day] = (dayUsage[day] || 0) + duration;
     });
 
-    const peakUsageHourEntry = Object.entries(hourUsage)
-      .sort(([, a], [, b]) => b - a)[0];
-    const peakUsageDayEntry = Object.entries(dayUsage)
-      .sort(([, a], [, b]) => b - a)[0];
+    const peakUsageHourEntry = Object.entries(hourUsage).sort(
+      ([, a], [, b]) => b - a,
+    )[0];
+    const peakUsageDayEntry = Object.entries(dayUsage).sort(
+      ([, a], [, b]) => b - a,
+    )[0];
 
-    const peakUsageHour = peakUsageHourEntry ? parseInt(peakUsageHourEntry[0], 10) : 0;
-    const peakUsageDay = peakUsageDayEntry ? parseInt(peakUsageDayEntry[0], 10) : 0;
+    const peakUsageHour = peakUsageHourEntry
+      ? parseInt(peakUsageHourEntry[0], 10)
+      : 0;
+    const peakUsageDay = peakUsageDayEntry
+      ? parseInt(peakUsageDayEntry[0], 10)
+      : 0;
 
     // Get trends (daily)
     const trends = await this.getTrends({ ...filters, assetId }, 'day');
@@ -586,7 +682,10 @@ export class UtilizationService {
       assetId: asset.id,
       assetTag: asset.assetTagNumber,
       equipmentName: asset.equipmentName,
-      utilizationPercentage: Math.min(100, Math.round(utilizationPercentage * 100) / 100),
+      utilizationPercentage: Math.min(
+        100,
+        Math.round(utilizationPercentage * 100) / 100,
+      ),
       totalUsageHours: Math.round(usageHours * 100) / 100,
       sessionCount: logs.length,
       averageSessionDuration: Math.round(averageSessionDuration * 100) / 100,
@@ -598,22 +697,35 @@ export class UtilizationService {
   }
 
   /** Asset filter shared by every query: caller's organization, not deleted, optional category/facility. */
-  private assetScope(filters: Partial<UtilizationFilters> & { organizationId: string }): Prisma.AssetWhereInput {
+  private assetScope(
+    filters: Partial<UtilizationFilters> & { organizationId: string },
+  ): Prisma.AssetWhereInput {
     return {
       organizationId: filters.organizationId,
       deletedAt: null,
-      ...(filters.category && { deviceCategory: filters.category as Prisma.EnumDeviceCategoryFilter['equals'] }),
+      ...(filters.category && {
+        deviceCategory:
+          filters.category as Prisma.EnumDeviceCategoryFilter['equals'],
+      }),
       ...(filters.facilityId && { currentFacilityId: filters.facilityId }),
     };
   }
 
-  private getDateRange(filters: UtilizationFilters): { startDate: Date; endDate: Date } {
+  private getDateRange(filters: UtilizationFilters): {
+    startDate: Date;
+    endDate: Date;
+  } {
     const endDate = filters?.endDate || new Date();
-    const startDate = filters?.startDate || new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000); // Default 30 days
+    const startDate =
+      filters?.startDate ||
+      new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000); // Default 30 days
     return { startDate, endDate };
   }
 
-  private getPeriodKey(date: Date, granularity: 'day' | 'week' | 'month'): string {
+  private getPeriodKey(
+    date: Date,
+    granularity: 'day' | 'week' | 'month',
+  ): string {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
@@ -632,4 +744,3 @@ export class UtilizationService {
     }
   }
 }
-
